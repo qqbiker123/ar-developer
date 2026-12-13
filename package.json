@@ -1,0 +1,26 @@
+{
+  "name": "exam-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "check": "tsc --noEmit",
+    "preview": "python3 scripts/preview.py",
+    "build:pages": "NEXT_PUBLIC_SITE_ORIGIN=https://qqbiker123.github.io BASE_PATH=/ar-developer npm run build && node -e \"require('node:fs').writeFileSync('out/.nojekyll','')\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
