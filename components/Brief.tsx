@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { contacts, Lang } from '../lib/data';
 import Modal from './Modal';
 import Icon from './Icon';
@@ -37,48 +37,64 @@ export default function Brief({
   const [draft, setDraft] = useState<string | null>(null);
   const [result, setResult] = useState('');
   const output = useRef<HTMLTextAreaElement>(null);
+  const typeInput = useRef<HTMLSelectElement>(null);
+  const editing = draft !== null;
+  const previous = useRef<{ generated: string; edited: string } | null>(null);
+  useEffect(() => {
+    if (editing) output.current?.focus();
+    else if (previous.current) typeInput.current?.focus();
+  }, [editing]);
   function generate() {
     setResult('');
-    setDraft(
-      [
-        ru ? 'Здравствуйте! Хочу обсудить проект.' : 'Hello! I’d like to discuss a project.',
-        (ru ? 'Направление — ' : 'Project type — ') + names[type] + '.',
-        goal.trim(),
-        options.length ? (ru ? 'Нужные функции — ' : 'Features — ') + options.join(', ') + '.' : '',
-        time.trim()
-          ? (ru ? 'Желаемый срок — ' : 'Target date — ') + time.trim()
-          : ru
-            ? 'Сроки готов обсудить.'
-            : 'The deadline is flexible.',
-        ru
-          ? 'Подскажите, с чего начать и как оценить стоимость?'
-          : 'What would you need to estimate the cost and get started?',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    );
+    const generated = [
+      ru ? 'Здравствуйте! Хочу обсудить проект.' : 'Hello! I’d like to discuss a project.',
+      (ru ? 'Направление — ' : 'Project type — ') + names[type] + '.',
+      goal.trim(),
+      options.length ? (ru ? 'Нужные функции — ' : 'Features — ') + options.join(', ') + '.' : '',
+      time.trim()
+        ? (ru ? 'Желаемый срок — ' : 'Target date — ') + time.trim()
+        : ru
+          ? 'Сроки готов обсудить.'
+          : 'The deadline is flexible.',
+      ru
+        ? 'Подскажите, с чего начать и как оценить стоимость?'
+        : 'What would you need to estimate the cost and get started?',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const edited = previous.current?.generated === generated ? previous.current.edited : generated;
+    previous.current = { generated, edited };
+    setDraft(edited);
   }
   async function copy() {
     try {
       await navigator.clipboard.writeText(draft!);
-      setResult(ru ? 'Текст скопирован. Вставь его в чат.' : 'Copied. Paste the text into the chat.');
+      setResult(
+        ru ? 'Текст скопирован. Вставьте его в чат.' : 'Copied. Paste the text into the chat.',
+      );
     } catch {
       output.current?.select();
       setResult(
         ru
-          ? 'Текст выделен. Выбери «Скопировать» на устройстве.'
+          ? 'Текст выделен. Выберите «Скопировать» на устройстве.'
           : 'Text selected. Use Copy on your device.',
       );
     }
   }
   return (
-    <Modal lang={lang} kind="brief" title={ru ? 'Задание на проект' : 'Project brief'} onClose={onClose}>
+    <Modal
+      lang={lang}
+      kind="brief"
+      title={ru ? 'Задание на проект' : 'Project brief'}
+      onClose={onClose}
+    >
       <div className="brief-body">
         {draft === null ? (
           <>
             <label>
               {ru ? 'Что нужно сделать?' : 'Project type'}
               <select
+                ref={typeInput}
                 value={type}
                 onChange={(e) => {
                   setType(Number(e.target.value));
@@ -166,10 +182,16 @@ export default function Brief({
             <p role="status">
               {result ||
                 (ru
-                  ? 'Скопируй текст и вставь его в Telegram.'
+                  ? 'Скопируйте текст и вставьте его в Telegram.'
                   : 'Copy the text and paste it into Telegram.')}
             </p>
-            <button className="back" onClick={() => setDraft(null)}>
+            <button
+              className="back"
+              onClick={() => {
+                if (previous.current) previous.current.edited = draft;
+                setDraft(null);
+              }}
+            >
               <Icon name="back" size={17} />
               {ru ? 'Изменить параметры' : 'Change options'}
             </button>

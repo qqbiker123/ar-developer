@@ -3,6 +3,7 @@ export type Group = 'web' | 'learn' | 'mac';
 type Text = Record<Lang, string>;
 const pair = (ru: string, en: string): Text => ({ ru, en });
 export const asset = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + path;
+export const sourceUrl = 'https://github.com/qqbiker123/ar-developer';
 export const contacts = {
   Telegram: 'https://t.me/yourmomismycardi0',
   VK: 'https://vk.ru/xxxgod7',
@@ -239,7 +240,15 @@ export const projects: Project[] = [
       'Реализовал выбор экрана, подключение через QR-код и подтверждение просмотра на Mac.',
       'I implemented screen selection, QR pairing and a confirmation step on the Mac.',
     ),
-    tech: ['macOS', 'Swift', 'SwiftUI', 'ScreenCaptureKit', 'AVFoundation', 'Network', 'VideoToolbox'],
+    tech: [
+      'macOS',
+      'Swift',
+      'SwiftUI',
+      'ScreenCaptureKit',
+      'AVFoundation',
+      'Network',
+      'VideoToolbox',
+    ],
     url: demo('night'),
     action: read,
     pictures: ['night.webp'],
@@ -249,4 +258,6 @@ export const projects: Project[] = [
 export const role = 'Web, macOS & AI Developer';
 export const home = (lang: Lang) => asset(lang === 'en' ? '/en/' : '/');
 export const caseUrl = (lang: Lang) => home(lang) + 'dominica/';
+export const projectPath = (lang: Lang, id: string) =>
+  id === 'dominica' ? caseUrl(lang) : home(lang) + '?project=' + encodeURIComponent(id) + '#projects';
 export const author = (lang: Lang) => (lang === 'en' ? 'Alexey Rusin' : 'Алексей Русин');

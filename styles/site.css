@@ -2,7 +2,7 @@
   --bg: #fff;
   --ink: #101012;
   --muted: #606065;
-  --role: #79797e;
+  --role: #68686e;
   --line: #e4e4e6;
   --surface: #f6f6f7;
   --soft: #eeeef0;
@@ -216,7 +216,6 @@ nav a:hover::after {
 .tools {
   justify-self: end;
   gap: 3px;
-  margin-right: -10px;
 }
 .langs {
   margin-right: 8px;
@@ -247,7 +246,7 @@ nav a:hover::after {
   display: grid;
   grid-template-columns: 55% 45%;
   align-items: center;
-  min-height: clamp(490px, 41.5vw, 615px);
+  min-height: clamp(460px, 38vw, 560px);
   padding: 30px 0;
 }
 .intro {
@@ -291,7 +290,8 @@ h1 {
 }
 .art {
   position: relative;
-  width: 100%;
+  width: 94%;
+  justify-self: center;
   aspect-ratio: 1.12;
   isolation: isolate;
 }
@@ -338,7 +338,7 @@ footer {
   border-top: 1px solid var(--line);
 }
 #projects {
-  padding: 44px 0 92px;
+  padding: 36px 0 88px;
 }
 .gallery-head,
 .filter,
@@ -348,8 +348,8 @@ footer {
   align-items: center;
 }
 .gallery-head {
-  gap: clamp(26px, 4vw, 70px);
-  margin: 0 0 34px;
+  gap: clamp(24px, 3.2vw, 56px);
+  margin: 0 0 28px;
 }
 .filter {
   gap: 4px;
@@ -392,7 +392,8 @@ footer {
 .find input::placeholder {
   color: var(--muted);
 }
-.saved {
+.saved,
+.display-mode {
   border: 1px solid var(--line);
 }
 .saved span {
@@ -520,16 +521,25 @@ h3 {
   margin: 0;
   padding: 42px 12%;
 }
-.feature .kind {
-  font-size: 16px;
-  margin-bottom: 12px;
-}
 .feature h3 {
   font-size: clamp(32px, 3vw, 44px);
 }
 .feature h3 :is(button, a) {
   justify-content: start;
-  gap: 15px;
+}
+.feature h3 svg,
+.feature .kind {
+  display: none;
+}
+.feature .site-link {
+  border-bottom: 1px solid currentColor;
+  min-height: 40px;
+}
+.feature .site-link:hover {
+  text-decoration: none;
+}
+.feature .site-link:hover svg {
+  transform: translateX(3px);
 }
 .description {
   letter-spacing: -0.018em;
@@ -618,7 +628,7 @@ dialog::backdrop {
 .case-text p {
   margin-top: 9px;
 }
-.case-text a {
+.case-text .project-actions {
   margin-top: 28px;
 }
 .split {
@@ -845,10 +855,6 @@ footer {
   }
   .feature .caption {
     padding: 16px 24px 24px;
-  }
-  .feature .kind {
-    font-size: 14px;
-    margin-bottom: 6px;
   }
   .feature .description {
     margin: 10px 0 4px;

@@ -3,6 +3,7 @@ import { asset, author, home, Lang, projects } from '../lib/data';
 import Header from './Header';
 import Meta from './Meta';
 import Icon from './Icon';
+import ProjectLink from './ProjectLink';
 import Viewer, { Pager } from './Viewer';
 
 export default function Dominica({ lang }: { lang: Lang }) {
@@ -11,7 +12,9 @@ export default function Dominica({ lang }: { lang: Lang }) {
   const [mobile, setMobile] = useState(false);
   const [screen, setScreen] = useState(0);
   const [full, setFull] = useState(false);
-  const files = mobile ? ['dominica-mobile.jpg', 'store-mobile.jpg'] : ['dominica.jpg', 'store.jpg'];
+  const files = mobile
+    ? ['dominica-mobile.jpg', 'store-mobile.jpg']
+    : ['dominica.jpg', 'store.jpg'];
   const labels = ru ? ['Главная', 'О магазине'] : ['Home', 'In store'];
   const copy = ru
     ? [
@@ -72,10 +75,13 @@ export default function Dominica({ lang }: { lang: Lang }) {
                 ? 'От выбора образа на сайте до примерки в магазине в Адлере.'
                 : 'From a digital lookbook to an in-store fitting in Adler.'}
             </p>
-            <a href={site.url} className="btn primary" rel="noreferrer">
-              {site.action[lang]}
-              <Icon name="arrow" size={18} />
-            </a>
+            <div className="project-actions">
+              <a href={site.url} className="btn primary" rel="noreferrer">
+                {site.action[lang]}
+                <Icon name="arrow" size={18} />
+              </a>
+              <ProjectLink lang={lang} id={site.id} />
+            </div>
           </div>
           <div className="device-demo">
             <div className="device-options" role="group" aria-label={ru ? 'Устройство' : 'Device'}>
@@ -139,7 +145,8 @@ export default function Dominica({ lang }: { lang: Lang }) {
           files={files}
           title={site.title[lang]}
           lang={lang}
-          start={screen}
+          index={screen}
+          onIndexChange={setScreen}
           onClose={() => setFull(false)}
         />
       )}

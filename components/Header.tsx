@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { asset, author, caseUrl, contacts, home, Lang, projects } from '../lib/data';
+import { asset, author, caseUrl, contacts, home, Lang, projects, projectPath } from '../lib/data';
 import Icon from './Icon';
 import Modal from './Modal';
 
@@ -49,7 +49,13 @@ export default function Header({
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
   }, []);
-  const themeName = ru ? (dark ? 'Светлая тема' : 'Тёмная тема') : dark ? 'Light theme' : 'Dark theme';
+  const themeName = ru
+    ? dark
+      ? 'Светлая тема'
+      : 'Тёмная тема'
+    : dark
+      ? 'Light theme'
+      : 'Dark theme';
   function toggleTheme() {
     const next = dark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
@@ -83,10 +89,13 @@ export default function Header({
     ...projects.map((p) => ({
       name: p.title[lang],
       keywords: [p.title.ru, p.title.en, p.kind[lang], ...p.tech].join(' '),
-      action: () =>
-        go(p.id === 'dominica' ? caseUrl(lang) : home(lang) + '?project=' + p.id + '#projects'),
+      action: () => go(projectPath(lang, p.id)),
     })),
-    ...Object.entries(contacts).map(([name, url]) => ({ name, keywords: '', action: () => go(url) })),
+    ...Object.entries(contacts).map(([name, url]) => ({
+      name,
+      keywords: '',
+      action: () => go(url),
+    })),
   ].filter((c) => (c.name + ' ' + c.keywords).toLowerCase().includes(query.trim().toLowerCase()));
   function choose(i: number) {
     const command = commands[i];
@@ -129,7 +138,14 @@ export default function Header({
             ))}
           </nav>
           <div className="tools">
-            <button className="key-trigger" aria-label={label} title={label} onClick={palette}>
+            <button
+              className="key-trigger"
+              aria-label={label}
+              title={label}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Meta+k Control+k"
+              onClick={palette}
+            >
               <Icon name="search" size={16} />
               <kbd>{shortcut}</kbd>
             </button>
@@ -149,7 +165,12 @@ export default function Header({
                 </a>
               ))}
             </div>
-            <button className="round" title={themeName} aria-label={themeName} onClick={toggleTheme}>
+            <button
+              className="round"
+              title={themeName}
+              aria-label={themeName}
+              onClick={toggleTheme}
+            >
               <Icon name={dark ? 'sun' : 'moon'} size={21} />
             </button>
             <a
@@ -205,9 +226,13 @@ export default function Header({
               }
               if (commands.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
                 e.preventDefault();
-                const i = (index + (e.key === 'ArrowDown' ? 1 : -1) + commands.length) % commands.length;
+                const i =
+                  (index + (e.key === 'ArrowDown' ? 1 : -1) + commands.length) % commands.length;
                 setIndex(i);
-                results.current?.children[i]?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+                results.current?.children[i]?.scrollIntoView({
+                  block: 'nearest',
+                  behavior: 'instant',
+                });
               }
             }}
           />
@@ -229,7 +254,7 @@ export default function Header({
           {!commands.length && (
             <p role="status">
               {ru
-                ? 'Команд не найдено. Попробуй название проекта.'
+                ? 'Команд не найдено. Попробуйте название проекта.'
                 : 'No commands found. Try a project name.'}
             </p>
           )}

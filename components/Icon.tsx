@@ -1,4 +1,7 @@
 const paths = {
+  list: 'M4 5h1M9 5h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  grid: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
+  link: 'M9 15l6-6m-2-2 2-2a4.25 4.25 0 0 1 6 6l-3 3a4.25 4.25 0 0 1-6 0m-1 3-2 2a4.25 4.25 0 0 1-6-6l3-3a4.25 4.25 0 0 1 6 0',
   expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
   shrink: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
   minus: 'M4 12h16',

@@ -15,6 +15,11 @@ export default function Art({ lang }: { lang: Lang }) {
     const canvas = ref.current!;
     const control = state.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Interpolate the three centre lines without rebuilding the mesh on each click.
+    const blend = new Float32Array([1, 0, 0]);
+    const from = blend.slice();
+    let target = 0,
+      started = 0;
     let scene: ReturnType<typeof sculpture>;
     let visible = false,
       frame = 0,
@@ -44,7 +49,7 @@ export default function Art({ lang }: { lang: Lang }) {
     }
     function draw(now: number) {
       frame = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || document.querySelector('dialog[open]')) return;
       if (!scene) {
         scene = sculpture(canvas);
         if (!scene) return;
@@ -68,7 +73,7 @@ export default function Art({ lang }: { lang: Lang }) {
             total += elapsed;
             if (++frames === 40) {
               if (total / frames > 44 && scale > 0.6) {
-                scale -= 0.2;
+                scale = Math.max(0.6, scale - 0.2);
                 resize();
               } else if (total / frames < 36 && scale < 0.98) {
                 scale = Math.min(1, scale + 0.1);
@@ -81,12 +86,24 @@ export default function Art({ lang }: { lang: Lang }) {
         const amount = control.paused ? 1 : 1 - Math.exp(-dt / 145);
         lx += (tx - lx) * amount;
         ly += (ty - ly) * amount;
-        scene.render(clock, x, y, lx, ly, control.form);
+        if (target !== control.form) {
+          from.set(blend);
+          target = control.form;
+          started = now;
+        }
+        const progress = control.paused || motion.matches ? 1 : Math.min(1, (now - started) / 680);
+        const ease = progress * progress * (3 - 2 * progress);
+        for (let i = 0; i < blend.length; i++) {
+          blend[i] = from[i] * (1 - ease) + (i === target ? ease : 0);
+        }
+        scene.render(clock, x, y, lx, ly, blend);
       }
       if (!control.paused) frame = requestAnimationFrame(draw);
     }
     function wake() {
-      if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+      if (visible && !frame && !document.hidden && !document.querySelector('dialog[open]')) {
+        frame = requestAnimationFrame(draw);
+      }
     }
     control.redraw = wake;
     function preference() {
@@ -171,9 +188,11 @@ export default function Art({ lang }: { lang: Lang }) {
       webglcontextlost: lost,
       webglcontextrestored: restored,
     };
-    for (const [name, fn] of Object.entries(events)) canvas.addEventListener(name, fn as EventListener);
+    for (const [name, fn] of Object.entries(events))
+      canvas.addEventListener(name, fn as EventListener);
     motion.addEventListener('change', preference);
     document.addEventListener('visibilitychange', wake);
+    document.addEventListener('close', wake, true);
     return () => {
       cancelAnimationFrame(frame);
       scene?.dispose();
@@ -183,6 +202,7 @@ export default function Art({ lang }: { lang: Lang }) {
         canvas.removeEventListener(name, fn as EventListener);
       motion.removeEventListener('change', preference);
       document.removeEventListener('visibilitychange', wake);
+      document.removeEventListener('close', wake, true);
     };
   }, []);
   const names = ru ? ['Узел', 'Орбита', 'Волна'] : ['Knot', 'Orbit', 'Wave'];
@@ -209,7 +229,7 @@ export default function Art({ lang }: { lang: Lang }) {
           {shapes.map((name, i) => (
             <button
               key={name}
-              className="round"
+              className="round form-choice"
               aria-label={names[i]}
               title={names[i]}
               aria-pressed={i === form}
@@ -220,6 +240,7 @@ export default function Art({ lang }: { lang: Lang }) {
               }}
             >
               <Icon name={name} size={19} />
+              <span aria-hidden="true">{names[i]}</span>
             </button>
           ))}
           <button

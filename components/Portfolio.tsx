@@ -2,11 +2,13 @@ import Header from './Header';
 import Meta from './Meta';
 import Brief from './Brief';
 import { useState, useEffect } from 'react';
-import { asset, contacts, Lang, role, author } from '../lib/data';
+import { asset, contacts, Lang, role, author, sourceUrl, projectPath, projects } from '../lib/data';
+import { useGallery } from '../lib/useGallery';
 import Art from './Art';
 import Gallery from './Gallery';
 import Icon from './Icon';
 
+const examples = ['dominica', 'flowcraft', 'leaf'].map((id) => projects.find((p) => p.id === id));
 const services = {
   ru: [
     [
@@ -67,11 +69,11 @@ export default function Portfolio({ lang }: { lang: Lang }) {
     ? 'Создаю сайты и приложения для Mac. Автоматизирую задачи с помощью AI.'
     : 'I build websites and Mac apps, and use AI to automate everyday work.';
   const [brief, setBrief] = useState<number | null>(null);
-  const [skill, setSkill] = useState('');
+  const gallery = useGallery();
   useEffect(() => {
     if (new URLSearchParams(location.search).has('brief')) {
       setBrief(0);
-      history.replaceState(null, '', location.pathname + location.hash);
+      history.replaceState(history.state, '', location.pathname + location.hash);
     }
   }, []);
   const skills = [
@@ -112,7 +114,7 @@ export default function Portfolio({ lang }: { lang: Lang }) {
           </div>
           <Art lang={lang} />
         </section>
-        <Gallery lang={lang} skill={skill} onSkill={setSkill} />
+        <Gallery lang={lang} gallery={gallery} />
         <section id="about" className="split">
           <div>
             <h2>{nav.about}</h2>
@@ -141,7 +143,7 @@ export default function Portfolio({ lang }: { lang: Lang }) {
                       <button
                         key={t}
                         onClick={() => {
-                          setSkill(t);
+                          gallery.selectSkill(t);
                           requestAnimationFrame(() => {
                             const section = document.querySelector<HTMLElement>('#projects');
                             section?.focus({ preventScroll: true });
@@ -182,10 +184,18 @@ export default function Portfolio({ lang }: { lang: Lang }) {
                   <Icon name="plus" size={24} />
                 </summary>
                 <p>{desc}</p>
-                <button className="back" onClick={() => setBrief(i)}>
-                  {ru ? 'Составить ТЗ' : 'Build a brief'}
-                  <Icon name="arrow" size={16} />
-                </button>
+                <div className="service-actions">
+                  <button className="back" onClick={() => setBrief(i)}>
+                    {ru ? 'Составить ТЗ' : 'Build a brief'}
+                    <Icon name="next" size={16} />
+                  </button>
+                  {examples[i] && (
+                    <a className="back" href={projectPath(lang, examples[i].id)}>
+                      {ru ? 'Пример работы' : 'View project'} · {examples[i].title[lang]}
+                      <Icon name="arrow" size={16} />
+                    </a>
+                  )}
+                </div>
               </details>
             ))}
           </div>
@@ -216,6 +226,10 @@ export default function Portfolio({ lang }: { lang: Lang }) {
       </main>
       <footer className="wrap">
         <span>© {name}</span>
+        <a href={sourceUrl} rel="noreferrer">
+          <Icon name="github" size={17} />
+          {ru ? 'Код портфолио' : 'Portfolio source'}
+        </a>
         <a href="#top">
           {ru ? 'Наверх' : 'Back to top'}
           <Icon name="up" size={17} />

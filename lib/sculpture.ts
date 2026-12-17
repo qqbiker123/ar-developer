@@ -3,15 +3,16 @@ const vertex = `#version 300 es
 in vec2 uv;
 uniform float time;
 uniform vec2 tilt;
-uniform int shape;
+uniform vec3 weights;
 out vec3 normal, position;
 out float occlusion;
 const float tau = 6.28318530718;
 mat2 turn(float a){ return mat2(cos(a),sin(a),-sin(a),cos(a)); }
 vec3 curve(float t) {
-  if(shape==1) return vec3(2.6*cos(t),2.6*sin(t),1.2*sin(3.*t));
-  if(shape==2) return vec3(2.9*cos(t),1.67*sin(2.*t),1.25*sin(t));
-  return vec3(sin(t)+2.*sin(2.*t), cos(t)-2.*cos(2.*t), -1.13*sin(3.*t));
+  vec3 knot=vec3(sin(t)+2.*sin(2.*t),cos(t)-2.*cos(2.*t),-1.13*sin(3.*t));
+  vec3 orbit=vec3(2.6*sin(t),-2.6*cos(t),-1.2*sin(3.*t));
+  vec3 wave=vec3(2.9*sin(t),-1.67*sin(2.*t),1.25*cos(t));
+  return weights.x*knot + weights.y*orbit + weights.z*wave;
 }
 void rotate(inout vec3 p) {
   p.xz *= turn(.17+.39*sin(time)+tilt.x);
@@ -65,7 +66,11 @@ void main(){
 }`;
 
 export function sculpture(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl2', {
+    alpha: true,
+    antialias: true,
+    powerPreference: 'low-power',
+  });
   if (!gl) return;
   const program = gl.createProgram()!;
   for (const [type, src] of [
@@ -85,9 +90,9 @@ export function sculpture(canvas: HTMLCanvasElement) {
   }
   gl.useProgram(program);
   const steps = 156 * 8,
-    sides = 56;
+    sides = canvas.clientWidth < 480 ? 32 : 48;
   const grid = new Float32Array((steps + 1) * (sides + 1) * 2);
-  const faces = new Uint32Array(steps * sides * 6);
+  const faces = new Uint16Array(steps * sides * 6);
   for (let i = 0; i <= steps; i++) {
     for (let j = 0; j <= sides; j++) {
       const a = i * (sides + 1) + j,
@@ -110,16 +115,16 @@ export function sculpture(canvas: HTMLCanvasElement) {
   const time = gl.getUniformLocation(program, 'time');
   const tilt = gl.getUniformLocation(program, 'tilt');
   const lamp = gl.getUniformLocation(program, 'lamp');
-  const shape = gl.getUniformLocation(program, 'shape');
+  const weights = gl.getUniformLocation(program, 'weights');
   return {
-    render(t: number, x: number, y: number, lightX: number, lightY: number, form: number) {
+    render(t: number, x: number, y: number, lightX: number, lightY: number, blend: Float32Array) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(time, t);
       gl.uniform2f(tilt, x, y);
       gl.uniform2f(lamp, lightX, lightY);
-      gl.uniform1i(shape, form);
-      gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_INT, 0);
+      gl.uniform3fv(weights, blend);
+      gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
     },
     dispose() {
       gl.deleteBuffer(vertices);

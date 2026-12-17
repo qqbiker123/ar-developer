@@ -1,100 +1,17 @@
 import Modal from './Modal';
+import ProjectLink from './ProjectLink';
 import Viewer, { Pager } from './Viewer';
 import { useReorder } from '../lib/useReorder';
 import { useEffect, useRef, useState } from 'react';
-import { caseUrl, asset, Group, Lang, Project, projects } from '../lib/data';
+import type { Category, useGallery } from '../lib/useGallery';
+import { caseUrl, asset, Lang, Project, projects } from '../lib/data';
 import Icon from './Icon';
 
-type Filter = 'all' | Group;
-const storageKey = 'ar.saved.v1';
 const picture = (file: string) => asset('/work/' + file);
-
-export default function Gallery({
-  lang,
-  skill,
-  onSkill,
-}: {
-  lang: Lang;
-  skill: string;
-  onSkill: (value: string) => void;
-}) {
-  const ru = lang === 'ru';
-  const filters: Record<Filter, string> = {
-    all: ru ? 'Все' : 'All',
-    web: ru ? 'Веб' : 'Web',
-    learn: ru ? 'Обучение' : 'Education',
-    mac: 'macOS',
-  };
-  const [filter, setFilter] = useState<Filter>('all');
-  const [query, setQuery] = useState('');
-  const [saved, setSaved] = useState<string[]>([]);
-  const [onlySaved, setOnlySaved] = useState(false);
-  const [selected, setSelected] = useState<Project | null>(null);
-  const [temporary, setTemporary] = useState(false);
-  useEffect(() => {
-    try {
-      const data: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      if (Array.isArray(data)) setSaved(projects.filter((p) => data.includes(p.id)).map((p) => p.id));
-    } catch {
-      setTemporary(true);
-    }
-  }, []);
-  const [loaded, setLoaded] = useState(false);
-  const restoring = useRef(false);
-  useEffect(() => {
-    const id = new URLSearchParams(location.search).get('project');
-    const chosen = projects.find((item) => item.id === id);
-    if (chosen) {
-      setSelected(chosen);
-      history.replaceState(null, '', location.pathname + '#projects');
-    } else {
-      try {
-        const previous = JSON.parse(sessionStorage.getItem('ar.gallery') || '{}');
-        if (typeof previous.query === 'string') setQuery(previous.query);
-        if (Object.hasOwn(filters, previous.filter)) setFilter(previous.filter);
-        if (previous.onlySaved === true) setOnlySaved(true);
-        if (previous.skill && typeof previous.skill === 'string') {
-          restoring.current = true;
-          onSkill(previous.skill);
-        }
-      } catch {}
-    }
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (loaded)
-      try {
-        sessionStorage.setItem('ar.gallery', JSON.stringify({ query, filter, onlySaved, skill }));
-      } catch {}
-  }, [loaded, query, filter, onlySaved, skill]);
-  useEffect(() => {
-    if (restoring.current) {
-      restoring.current = false;
-      return;
-    }
-    if (skill) {
-      setQuery('');
-      setFilter('all');
-      setOnlySaved(false);
-    }
-  }, [skill]);
-  function save(id: string) {
-    const items = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
-    setSaved(items);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-    } catch {
-      setTemporary(true);
-    }
-  }
-  function reset() {
-    onSkill('');
-    setOnlySaved(false);
-    setFilter('all');
-    setQuery('');
-  }
-  const visible = projects.filter((p) => {
-    const text = [
+const normalize = (text: string) => text.toLowerCase().replaceAll('ё', 'е');
+const searchIndex = projects.map((p) =>
+  normalize(
+    [
       p.title.ru,
       p.title.en,
       p.kind.ru,
@@ -104,35 +21,79 @@ export default function Gallery({
       p.contribution.ru,
       p.contribution.en,
       ...p.tech,
-    ]
-      .join(' ')
-      .toLowerCase();
-    return (
+    ].join(' '),
+  ),
+);
+
+type GalleryProps = { lang: Lang; gallery: ReturnType<typeof useGallery> };
+export default function Gallery({ lang, gallery }: GalleryProps) {
+  const { query, filter, skill, onlySaved, compact, saved, temporary } = gallery;
+  const ru = lang === 'ru';
+  const filters: Record<Category, string> = {
+    all: ru ? 'Все' : 'All',
+    web: ru ? 'Веб' : 'Web',
+    learn: ru ? 'Обучение' : 'Education',
+    mac: 'macOS',
+  };
+  const [selected, setSelected] = useState<Project | null>(null);
+  const savedButton = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('project');
+    const chosen = projects.find((item) => item.id === id);
+    if (chosen) {
+      setSelected(chosen);
+      const url = new URL(location.href);
+      url.searchParams.delete('project');
+      url.hash = 'projects';
+      history.replaceState(history.state, '', url.href);
+    }
+  }, []);
+
+  function reset() {
+    gallery.reset();
+    search.current?.focus({ preventScroll: true });
+  }
+  function toggleBookmark(id: string, index: number) {
+    if (onlySaved) {
+      const pins = grid.current?.querySelectorAll<HTMLButtonElement>('.pin');
+      (pins?.[index + 1] ?? pins?.[index - 1] ?? savedButton.current)?.focus();
+    }
+    gallery.save(id);
+  }
+
+  const terms = normalize(query.trim()).split(/\s+/);
+  const visible = projects.filter(
+    (p, index) =>
       (!skill || p.tech.includes(skill)) &&
       (filter === 'all' || p.groups.includes(filter)) &&
       (!onlySaved || saved.includes(p.id)) &&
-      text.includes(query.trim().toLowerCase())
-    );
-  });
-  const grid = useReorder(visible.map((p) => p.id).join(','));
+      terms.every((term) => searchIndex[index].includes(term)),
+  );
+  const grid = useReorder([compact, ...visible.map((p) => p.id)].join(','));
+  const viewLabel = compact
+    ? ru
+      ? 'Показать карточки'
+      : 'Show grid'
+    : ru
+      ? 'Показать списком'
+      : 'Show list';
   const bookmarks = ru ? 'Избранное' : 'Saved';
   return (
     <section tabIndex={-1} id="projects" aria-labelledby="gallery-title">
       <div className="gallery-head">
         <h2 id="gallery-title">
           {ru ? 'Проекты' : 'Projects'}
-          <sup aria-live="polite">{visible.length}</sup>
+          <sup aria-live="polite" aria-atomic="true">
+            {visible.length}
+          </sup>
         </h2>
         <div className="filter" role="group" aria-label={ru ? 'Категория' : 'Category'}>
-          {(Object.keys(filters) as Filter[]).map((id) => (
+          {(Object.keys(filters) as Category[]).map((id) => (
             <button
               key={id}
-              aria-pressed={id === filter}
-              onClick={() => {
-                onSkill('');
-                setOnlySaved(false);
-                setFilter(id);
-              }}
+              aria-pressed={!onlySaved && !skill && id === filter}
+              onClick={() => gallery.setFilter(id)}
             >
               {filters[id]}
             </button>
@@ -142,24 +103,30 @@ export default function Gallery({
           <label>
             <Icon name="search" size={19} />
             <input
+              ref={search}
               type="search"
+              enterKeyHint="search"
               placeholder={ru ? 'Поиск' : 'Search'}
               aria-label={ru ? 'Поиск по проектам' : 'Search projects'}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => gallery.setQuery(e.target.value)}
             />
           </label>
           <button
+            className="round display-mode"
+            title={viewLabel}
+            aria-label={viewLabel}
+            onClick={() => gallery.setCompact(!compact)}
+          >
+            <Icon name={compact ? 'grid' : 'list'} size={19} />
+          </button>
+          <button
+            ref={savedButton}
             className="round saved"
             title={bookmarks}
             aria-label={bookmarks + ' (' + saved.length + ')'}
             aria-pressed={onlySaved}
-            onClick={() => {
-              onSkill('');
-              setQuery('');
-              setFilter('all');
-              setOnlySaved(!onlySaved);
-            }}
+            onClick={gallery.toggleSaved}
           >
             <Icon name="bookmark" filled={onlySaved} />
             {saved.length > 0 && <span>{saved.length}</span>}
@@ -216,19 +183,33 @@ export default function Gallery({
           </button>
         </div>
       )}
-      <div ref={grid} className="works">
-        {visible.map((p) => (
+      <div ref={grid} className="works" data-view={compact ? 'list' : 'grid'}>
+        {visible.map((p, index) => (
           <Card
             key={p.id}
             project={p}
             lang={lang}
+            compact={compact}
             saved={saved.includes(p.id)}
-            onSave={() => save(p.id)}
+            onSave={() => toggleBookmark(p.id, index)}
             onOpen={() => setSelected(p)}
           />
         ))}
       </div>
-      {selected && <Details project={selected} lang={lang} onClose={() => setSelected(null)} />}
+      {selected && (
+        <Details
+          project={selected}
+          lang={lang}
+          onClose={() => {
+            setSelected(null);
+            if (document.activeElement !== document.body) return;
+            const trigger = grid.current?.querySelector<HTMLButtonElement>(
+              '#work-' + selected.id + ' h3 button',
+            );
+            (trigger ?? savedButton.current)?.focus();
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -237,10 +218,11 @@ type Props = { project: Project; lang: Lang };
 function Card({
   project: p,
   lang,
+  compact,
   saved,
   onSave,
   onOpen,
-}: Props & { saved: boolean; onSave: () => void; onOpen: () => void }) {
+}: Props & { compact: boolean; saved: boolean; onSave: () => void; onOpen: () => void }) {
   const ru = lang === 'ru';
   const featured = p.id === 'dominica';
   const action = saved
@@ -251,7 +233,7 @@ function Card({
       ? 'В избранное'
       : 'Save';
   return (
-    <article id={'work-' + p.id} className={featured ? 'work feature' : 'work'}>
+    <article id={'work-' + p.id} className={featured && !compact ? 'work feature' : 'work'}>
       <div className="visual">
         <img
           loading={featured ? 'eager' : 'lazy'}
@@ -260,7 +242,7 @@ function Card({
           width="960"
           height="540"
         />
-        {featured && (
+        {featured && !compact && (
           <img className="phone" src={picture(p.pictures[1])} alt="" width="390" height="844" />
         )}
       </div>
@@ -273,18 +255,19 @@ function Card({
               <Icon name="arrow" size={27} />
             </a>
           ) : (
-            <button onClick={onOpen}>
+            <button onClick={onOpen} aria-haspopup="dialog">
               {p.title[lang]}
               <Icon name="arrow" size={21} />
             </button>
           )}
         </h3>
-        {featured && (
+        {compact && <p className="work-tech">{p.tech.join(' · ')}</p>}
+        {featured && !compact && (
           <>
             <p className="description">{p.purpose[lang]}</p>
             <a className="site-link" href={caseUrl(lang)}>
               {ru ? 'Смотреть кейс' : 'View case study'}
-              <Icon name="arrow" size={16} />
+              <Icon name="next" size={16} />
             </a>
           </>
         )}
@@ -314,7 +297,8 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
   }
   useEffect(() => {
     function handle(e: KeyboardEvent) {
-      if (expanded) return;
+      if (expanded || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement)
+        return;
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
     }
@@ -353,10 +337,13 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
           <p>{p.contribution[lang]}</p>
           <h3>{ru ? 'Технологии' : 'Technology'}</h3>
           <p>{p.tech.join(', ')}</p>
-          <a className="btn primary" href={p.url} rel="noreferrer">
-            {p.action[lang]}
-            <Icon name="arrow" size={17} />
-          </a>
+          <div className="project-actions">
+            <a className="btn primary" href={p.url} rel="noreferrer">
+              {p.action[lang]}
+              <Icon name="arrow" size={17} />
+            </a>
+            <ProjectLink lang={lang} id={p.id} />
+          </div>
         </div>
       </Modal>
       {expanded && (
@@ -364,7 +351,8 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
           lang={lang}
           files={p.pictures}
           title={p.title[lang]}
-          start={index}
+          index={index}
+          onIndexChange={setIndex}
           onClose={() => setExpanded(false)}
         />
       )}

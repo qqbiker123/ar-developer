@@ -3,29 +3,55 @@ import { asset, Lang } from '../lib/data';
 import Icon from './Icon';
 import Modal from './Modal';
 
-type Props = { lang: Lang; files: string[]; title: string; start?: number; onClose: () => void };
-export default function Viewer({ lang, files, title, start = 0, onClose }: Props) {
+type Props = {
+  lang: Lang;
+  files: string[];
+  title: string;
+  index: number;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+};
+export default function Viewer({ lang, files, title, index, onIndexChange, onClose }: Props) {
   const ru = lang === 'ru';
-  const [index, setIndex] = useState(start);
   const [zoom, setZoom] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   function step(delta: number) {
     setZoom(1);
-    setIndex((i) => (i + delta + files.length) % files.length);
+    onIndexChange((index + delta + files.length) % files.length);
   }
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if (zoom !== 1) return;
+      if (zoom !== 1 || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
     }
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [zoom, files.length]);
+  }, [zoom, index, files.length, onIndexChange]);
   useEffect(() => {
     const el = stage.current!;
-    el.scrollTo((el.scrollWidth - el.clientWidth) / 2, 0);
+    // Fit the picture before scaling it, so zoom never enlarges the empty margins.
+    const img = el.querySelector('img')!;
+    const button = el.querySelector('button')!;
+    function fit() {
+      if (!img.naturalWidth || !el.clientHeight) return;
+      const ratio = Math.min(
+        el.clientWidth / img.naturalWidth,
+        el.clientHeight / img.naturalHeight,
+      );
+      button.style.width = Math.floor(img.naturalWidth * ratio * zoom) + 'px';
+      button.style.height = Math.floor(img.naturalHeight * ratio * zoom) + 'px';
+      el.scrollTo((el.scrollWidth - el.clientWidth) / 2, (el.scrollHeight - el.clientHeight) / 2);
+    }
+    const resize = new ResizeObserver(fit);
+    resize.observe(el);
+    img.addEventListener('load', fit);
+    fit();
+    return () => {
+      resize.disconnect();
+      img.removeEventListener('load', fit);
+    };
   }, [zoom, index]);
   return (
     <Modal kind="viewer" lang={lang} title={title} onClose={onClose}>
@@ -34,7 +60,8 @@ export default function Viewer({ lang, files, title, start = 0, onClose }: Props
         className="zoom-stage"
         onTouchStart={(e) => {
           const t = e.touches[0];
-          swipe.current = zoom === 1 && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+          swipe.current =
+            zoom === 1 && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
         }}
         onTouchEnd={(e) => {
           const t = e.changedTouches[0];
@@ -46,15 +73,16 @@ export default function Viewer({ lang, files, title, start = 0, onClose }: Props
         }}
       >
         <button
-          style={{
-            width: zoom * 100 + '%',
-            height: zoom * 100 + '%',
-            cursor: zoom === 1 ? 'zoom-in' : 'zoom-out',
-          }}
+          style={{ cursor: zoom === 1 ? 'zoom-in' : 'zoom-out' }}
           onClick={() => setZoom(zoom === 1 ? 2 : 1)}
           aria-label={ru ? 'Изменить масштаб' : 'Toggle zoom'}
         >
-          <img draggable={false} src={asset('/work/' + files[index])} alt={title + ' ' + (index + 1)} />
+          <img
+            key={files[index]}
+            draggable={false}
+            src={asset('/work/' + files[index])}
+            alt={title + ' ' + (index + 1)}
+          />
         </button>
       </div>
       <div className="viewer-controls">
