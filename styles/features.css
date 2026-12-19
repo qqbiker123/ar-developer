@@ -988,3 +988,34 @@ dialog {
 .collection a + a {
   color: var(--muted);
 }
+
+.file-links .mac-download {
+  color: var(--ink);
+  font-weight: 600;
+}
+.caption .file-links .mac-download:hover svg,
+.btn.mac-download:hover svg {
+  transform: translateY(2px);
+}
+.mac-requirements {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mac-instructions h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.mac-instructions p {
+  font-size: 15px;
+}
+.mac-instructions a,
+.project-files p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink);
+}
+@media (max-width: 450px) {
+  .project-actions:has(.mac-download) .mac-download {
+    width: 100%;
+  }
+}

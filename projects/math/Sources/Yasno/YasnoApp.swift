@@ -2,7 +2,27 @@ import SwiftUI
 import AppKit
 import LearningCore
 
-@main struct YasnoApp: App {
+@main enum CourseLauncher {
+    @MainActor static func main() {
+        if CommandLine.arguments.dropFirst().first == "--check-lessons" {
+            do {
+                let lessons = try Curriculum.load()
+                guard !lessons.isEmpty, lessons.allSatisfy({ !$0.exercises.isEmpty }) else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                let exerciseCount = lessons.reduce(0) { $0 + $1.exercises.count }
+                print("Loaded \(lessons.count) lessons and \(exerciseCount) exercises.")
+            } catch {
+                print("Could not load lessons: \(error.localizedDescription)")
+                exit(EXIT_FAILURE)
+            }
+            return
+        }
+        YasnoApp.main()
+    }
+}
+
+struct YasnoApp: App {
     @StateObject private var store = AppStore()
     @Environment(\.scenePhase) private var phase
     var body: some Scene {

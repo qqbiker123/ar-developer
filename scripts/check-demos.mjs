@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +9,18 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const ensure = (file) => assert(statSync(join(root, file)).size > 0, 'Empty ' + file);
 const entries = read('lab/demo/demo.js');
 const all = new Set();
+const images = new Map([
+  ['leaf', 'leaf-reader.dmg'],
+  ['math', 'math-course.dmg'],
+]);
+const checksums = read('mac/SHA256SUMS.txt').trim().split('\n');
+assert.equal(checksums.length, images.size);
+for (const name of images.values()) {
+  const dmg = readFileSync(join(root, 'mac', name));
+  assert.equal(dmg.subarray(-512, -508).toString(), 'koly', name);
+  const digest = createHash('sha256').update(dmg).digest('hex');
+  assert(checksums.includes(digest + '  ' + name), 'Invalid checksum for ' + name);
+}
 
 for (const locale of ['', 'en/']) {
   const page = read(locale + 'index.html');
@@ -35,10 +48,16 @@ for (const locale of ['', 'en/']) {
   assert.notEqual(collection, -1);
   files.splice(collection, 1);
   ensure('downloads/web-projects.zip');
-  const github = [...page.matchAll(/href="https:\/\/github.com\/qqbiker123\/ar-developer\/(?:tree|blob)\/main\/([^"#]+)(?:#[^"]+)?"/g)];
-  assert.equal(files.length, ids.size);
+  const github = [
+    ...page.matchAll(
+      /href="https:\/\/github.com\/qqbiker123\/ar-developer\/(?:tree|blob)\/main\/([^"#]+)(?:#[^"]+)?"/g,
+    ),
+  ];
+  const apps = [...page.matchAll(/href="[^"]*\/mac\/([a-z-]+\.dmg)"/g)].map(([, name]) => name);
+  assert.deepEqual(apps, [...images.values()]);
+  assert.equal(files.length + apps.length, ids.size);
   assert.equal(github.length, ids.size);
-  assert.deepEqual(new Set(files.map(([, , id]) => id.replace(/-macos$/, ''))), ids);
+  assert.deepEqual(new Set([...files.map(([, , id]) => id), ...images.keys()]), ids);
   for (const [, path] of github) assert(statSync(path).size > 0 || statSync(path).isDirectory());
   for (const id of [...ids, 'math-macos', 'leaf-macos']) {
     const file = 'downloads/' + id + '.zip';

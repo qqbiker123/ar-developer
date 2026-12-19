@@ -6,6 +6,16 @@
 
 [Сайт на GitHub Pages](https://qqbiker123.github.io/ar-developer/) · [English](https://qqbiker123.github.io/ar-developer/en/) · [Кейс «Доминика»](https://qqbiker123.github.io/ar-developer/dominica/)
 
+## Приложения для Mac · Mac downloads
+
+**[Leaf Reader 1.0.2 (DMG)](https://qqbiker123.github.io/ar-developer/mac/leaf-reader.dmg)** · **[Курс по математике 1.0 (DMG)](https://qqbiker123.github.io/ar-developer/mac/math-course.dmg)** · [SHA-256](public/mac/SHA256SUMS.txt)
+
+Подойдут Mac с Apple Silicon или Intel под macOS 14 и новее. Откройте скачанный DMG, перетащите приложение в «Программы», извлеките образ и запустите приложение из «Программ». Xcode и сборка не нужны.
+
+Обе сборки подписаны локально, без Developer ID и нотариального заверения Apple. При первом запуске Gatekeeper может заблокировать приложение. Если вы доверяете источнику, ознакомьтесь с [инструкцией Apple](https://support.apple.com/ru-ru/102445).
+
+On macOS 14 or later (Apple Silicon and Intel), open the DMG, drag the app to Applications, eject the disk image and launch the app from Applications. No build tools are needed. Both apps are ad hoc signed, without Developer ID or Apple notarization. Gatekeeper may block the first launch. Read [Apple’s guidance](https://support.apple.com/en-us/102445) before proceeding.
+
 ## Скачать проекты · Downloads
 
 **[Скачать 14 веб-проектов одним ZIP · Download all web projects](https://qqbiker123.github.io/ar-developer/downloads/web-projects.zip)**
@@ -14,7 +24,7 @@
 
 Выберите ZIP в таблице или нажмите на значок загрузки в галерее. Распакуйте архив целиком и откройте `index.html` в браузере. Внутри есть исходники и инструкция на русском и английском. Приложения работают на устройстве. Для синхронизации окон PixelSync и надёжного сохранения прогресса используйте локальный сервер по инструкции в `README.md` из архива.
 
-For each web project, extract the ZIP and open `index.html` in your browser. The apps are in Russian. Each archive includes source files and instructions in Russian and English. For the two native Mac apps, follow the build instructions in the Swift source directory.
+For each web project, extract the ZIP and open `index.html` in your browser. The apps are in Russian. Each archive includes source files and instructions in Russian and English. For the native Mac apps, choose DMG for installation or Swift ZIP for the source.
 
 | Работа · Project | Исходники · Code | Скачать · Download |
 | --- | --- | --- |
@@ -30,11 +40,11 @@ For each web project, extract the ZIP and open `index.html` in your browser. The
 | [WorldForge](https://qqbiker123.github.io/ar-developer/lab/demo/?project=worldforge) | [Веб](public/lab/demo/map.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/worldforge.zip) |
 | [Ясно](https://qqbiker123.github.io/ar-developer/lab/yasno/) | [Веб](public/lab/yasno) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/yasno.zip) |
 | [MySQL с нуля на Mac](https://qqbiker123.github.io/ar-developer/lab/demo/?project=mysql) | [Веб](public/lab/demo/lessons.js#L121) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/mysql.zip) |
-| [Leaf Reader](https://qqbiker123.github.io/ar-developer/lab/demo/?project=leaf) | [Веб](public/lab/demo/lessons.js#L196) · [Swift](projects/leaf) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf-macos.zip) |
-| [Курс по математике](https://qqbiker123.github.io/ar-developer/lab/demo/?project=math) | [Веб](public/lab/demo/lessons.js#L167) · [Swift](projects/math) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/math.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/math-macos.zip) |
+| [Leaf Reader](https://qqbiker123.github.io/ar-developer/lab/demo/?project=leaf) | [Веб](public/lab/demo/lessons.js#L196) · [Swift](projects/leaf) | [Mac DMG](https://qqbiker123.github.io/ar-developer/mac/leaf-reader.dmg) · [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf-macos.zip) |
+| [Курс по математике](https://qqbiker123.github.io/ar-developer/lab/demo/?project=math) | [Веб](public/lab/demo/lessons.js#L167) · [Swift](projects/math) | [Mac DMG](https://qqbiker123.github.io/ar-developer/mac/math-course.dmg) · [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/math.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/math-macos.zip) |
 | [NIGHTLINK · симулятор](https://qqbiker123.github.io/ar-developer/lab/demo/?project=night) | [Веб](public/lab/demo/lessons.js#L265) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/night.zip) |
 
-Архивы Swift содержат исходники приложений для macOS 14+ и скрипты сборки. Понадобятся инструменты разработчика Apple и Swift 6. Для Leaf Reader нужен Mac с Apple Silicon. Для NIGHTLINK доступен веб-симулятор подключения. У магазина «Доминика» опубликован код страницы кейса, сам магазин разрабатывается отдельно.
+Архивы Swift содержат исходники приложений для macOS 14+ и скрипты сборки. Понадобятся инструменты разработчика Apple и Swift 6. Для NIGHTLINK доступен веб-симулятор подключения. У магазина «Доминика» опубликован код страницы кейса, сам магазин разрабатывается отдельно.
 
 [Скачать весь репозиторий в ZIP](https://github.com/qqbiker123/ar-developer/archive/refs/heads/main.zip) · [Галерея](https://qqbiker123.github.io/ar-developer/#projects)
 
@@ -122,3 +132,22 @@ NEXT_PUBLIC_SITE_ORIGIN=https://qqbiker123.github.io BASE_PATH=/ar-developer npm
 ## Сборка архивов
 
 `npm run downloads` создаёт общий ZIP с локальным меню, 14 архивов браузерных работ и два набора исходников Swift в `public/downloads/`. Команды `npm run dev` и `npm run build` запускают этот шаг автоматически. Он использует Node.js 22.2+ и esbuild для упаковки модулей в `offline.js`, который браузер загружает при открытии локального файла. При запуске через HTTP браузер загружает обычные модули. В SMM Academy для редактирования React-кода предусмотрена отдельная папка `source/`. Готовые ZIP попадают в статический экспорт, в основной ветке хранятся исходники и скрипты их сборки. Скачивать Swift, Xcode и pnpm для сборки портфолио не требуется.
+
+
+## Обновление образов macOS
+
+Готовые образы и контрольные суммы хранятся в `public/mac`. Обычная сборка сайта копирует их без перекомпиляции приложений. Для выпуска новой версии понадобятся Mac, Command Line Tools со Swift 6 и Python 3.9+. Временное окружение содержит только инструмент разметки окна Finder и его зависимости.
+
+```sh
+(cd projects/leaf && zsh Scripts/build.sh && zsh Tests/run-tests.sh)
+(cd projects/math && zsh test.sh && zsh build.sh && "dist/Курс по математике.app/Contents/MacOS/Yasno" --check-lessons)
+envdir="$(mktemp -d)"
+python3 -m venv "$envdir"
+"$envdir/bin/python" -m pip install -r scripts/macos/requirements.txt
+"$envdir/bin/python" scripts/macos/package.py
+(cd public/mac && shasum -a 256 -c SHA256SUMS.txt)
+npm run build:pages
+node scripts/check-demos.mjs
+```
+
+При смене версии обновите данные в `lib/data.ts` и ссылки в README. Перед публикацией проверьте оба образа после переноса приложения из DMG. Эти команды не выполняют подпись Developer ID или нотариальное заверение Apple.

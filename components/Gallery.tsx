@@ -1,5 +1,5 @@
 import Modal from './Modal';
-import ProjectFiles from './ProjectFiles';
+import ProjectFiles, { MacDownload, MacInstructions } from './ProjectFiles';
 import ProjectLink from './ProjectLink';
 import Viewer, { Pager } from './Viewer';
 import { useReorder } from '../lib/useReorder';
@@ -246,6 +246,7 @@ function Card({
 }: Props & { compact: boolean; saved: boolean; onSave: () => void; onOpen: () => void }) {
   const ru = lang === 'ru';
   const featured = p.id === 'dominica';
+  const demoText = p.macApp ? (ru ? 'Веб-демо' : 'Demo (RU)') : p.action[lang] + (ru ? '' : ' (RU)');
   const action = saved
     ? ru
       ? 'Убрать из избранного'
@@ -287,13 +288,18 @@ function Card({
             <a
               className="launch"
               href={demoUrl(p, lang)}
-              aria-label={p.action[lang] + ' — ' + p.title[lang] + (ru ? '' : ' (in Russian)')}
+              aria-label={demoText + ' — ' + p.title[lang]}
             >
-              {p.action[lang]}
-              {!ru && ' (RU)'} <Icon name="next" size={15} />
+              {demoText}
+              <Icon name="next" size={15} />
             </a>
             <ProjectFiles project={p} lang={lang} brief />
           </div>
+        )}
+        {p.macApp && !compact && (
+          <p id={'requirements-' + p.id} className="mac-requirements">
+            macOS 14+ · {ru ? 'Без подписи Developer ID' : 'No Developer ID signature'}
+          </p>
         )}
         {compact && <p className="work-tech">{p.tech.join(' · ')}</p>}
         {featured && !compact && (
@@ -374,13 +380,15 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
           <h3>{ru ? 'Технологии' : 'Technology'}</h3>
           <p>{p.tech.join(', ')}</p>
           <div className="project-actions">
-            <a className="btn primary" href={demoUrl(p, lang)}>
+            {p.macApp && <MacDownload project={p} lang={lang} />}
+            <a className={p.macApp ? 'back' : 'btn primary'} href={demoUrl(p, lang)}>
               {p.action[lang]}
               {!ru && ' (RU)'}
               <Icon name="arrow" size={17} />
             </a>
             <ProjectLink lang={lang} id={p.id} />
           </div>
+          {p.macApp && <MacInstructions project={p} lang={lang} />}
           <ProjectFiles project={p} lang={lang} />
         </div>
       </Modal>

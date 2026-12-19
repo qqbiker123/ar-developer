@@ -78,9 +78,14 @@ public struct Lesson: Codable, Identifiable, Hashable {
 }
 public enum Curriculum {
     public static func load() throws -> [Lesson] {
-        let embedded = Bundle.main.resourceURL?.appendingPathComponent("Yasno_LearningCore.bundle")
-        let appBundle = embedded.flatMap { Bundle(url: $0) }
-        guard let url = appBundle?.url(forResource: "lessons", withExtension: "json") ?? Bundle.module.url(forResource: "lessons", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle.main
+        #endif
+        guard let url = bundle.url(forResource: "lessons", withExtension: "json") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
         return try JSONDecoder().decode([Lesson].self, from: Data(contentsOf: url))
     }
 }

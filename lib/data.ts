@@ -20,7 +20,7 @@ export type Project = {
   tech: string[];
   url: string;
   webSource?: string;
-  macSource?: boolean;
+  macApp?: { file: string; version: string };
   action: Text;
   pictures: string[];
 };
@@ -275,7 +275,7 @@ export const projects: Project[] = [
     tech: ['macOS', 'Swift', 'SwiftUI', 'AppKit', 'PDFKit', 'WebKit'],
     url: demo('leaf'),
     webSource: 'blob/main/public/lab/demo/lessons.js#L196',
-    macSource: true,
+    macApp: { file: 'leaf-reader.dmg', version: '1.0.2' },
     action: pair('Попробовать чтение', 'Try reading'),
     pictures: images('leaf'),
   },
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     tech: ['macOS', 'Swift', 'SwiftUI', 'Charts'],
     url: demo('math'),
     webSource: 'blob/main/public/lab/demo/lessons.js#L167',
-    macSource: true,
+    macApp: { file: 'math-course.dmg', version: '1.0' },
     action: pair('Пройти урок', 'Try a lesson'),
     pictures: ['math.webp', 'math-demo.jpg'],
   },
