@@ -1,0 +1,292 @@
+/* Shared workbench for the two grid editors. The canvas remains a square at
+   every breakpoint, with pointer coordinates measured in the displayed size. */
+.ed-workspace {
+  --ed-pad: 1.65rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 36%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ed-workspace .ed-stage {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px var(--ed-pad);
+  background-color: var(--soft);
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+.ed-workspace :is(.ed-bar, .ed-row, .ed-footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ed-workspace .ed-bar strong {
+  margin-right: auto;
+  font-size: 0.94rem;
+  font-weight: 580;
+}
+.ed-workspace .ed-paper {
+  width: min(100%, 512px);
+  aspect-ratio: 1;
+  margin: auto;
+  position: relative;
+  background: white;
+  box-shadow: 0 5px 16px rgb(26 33 46 / 8%);
+}
+.ed-workspace .artboard {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ed-workspace .ed-cursor {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid white;
+  outline: 1px solid #111;
+}
+.ed-workspace .ed-footer {
+  min-height: 44px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 520;
+}
+.ed-workspace .ed-footer label.ed-timeline,
+.ed-workspace form label.ed-slider {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  width: 100%;
+}
+.ed-workspace .ed-timeline output {
+  min-width: 3.8rem;
+  text-align: end;
+}
+.ed-workspace input[type='range'] {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.ed-workspace :is(input, select) {
+  font-size: 1rem;
+}
+.ed-workspace :is(input, select, button) {
+  padding-inline: 0.62rem;
+}
+.ed-workspace button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.25;
+}
+.ed-workspace button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ed-workspace button.ed-icon {
+  padding: 0;
+  width: 44px;
+  flex-shrink: 0;
+}
+.ed-workspace svg {
+  flex: none;
+}
+.ed-workspace .ed-controls {
+  min-width: 0;
+  padding: var(--ed-pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+.ed-workspace .ed-group {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.ed-workspace h2 {
+  font-size: 1.13rem;
+  letter-spacing: -0.02em;
+}
+.ed-workspace .ed-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ed-workspace .ed-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ed-workspace button#sample {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+  padding-block: 8px;
+}
+.ed-workspace #sample canvas {
+  width: 56px;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+.ed-workspace #sample small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.84rem;
+  font-weight: 420;
+}
+.ed-workspace .ed-controls label.ed-color {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ed-workspace .ed-color output {
+  color: var(--muted);
+  font-weight: 460;
+}
+.ed-workspace .ed-color input[type='color'] {
+  padding: 4px;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.ed-workspace input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.ed-workspace input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+.ed-workspace .ed-swatches {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: -4px;
+}
+.ed-workspace .ed-swatches button[data-color],
+.ed-workspace .ed-swatches button[data-biome] {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.ed-workspace .ed-swatches button::before {
+  content: '';
+  position: absolute;
+  inset: 5px 4px;
+  border-radius: 6px;
+  border: 1px solid rgb(0 0 0 / 13%);
+  background: var(--swatch);
+}
+.ed-workspace .ed-swatches button:hover::before {
+  outline: 1px solid var(--muted);
+  outline-offset: 1px;
+}
+.ed-workspace .ed-swatches button[aria-pressed='true']::before {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.ed-workspace .ed-swatches button:focus-visible {
+  outline-offset: 2px;
+}
+.ed-workspace .ed-export,
+.ed-workspace .ed-seed,
+.ed-workspace .ed-brush {
+  display: grid;
+  align-items: end;
+  gap: 8px;
+}
+.ed-workspace .ed-export {
+  grid-template-columns: auto 1fr;
+  align-items: stretch;
+}
+.ed-workspace .ed-seed {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.ed-workspace .ed-brush {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ed-workspace .ed-slider output {
+  text-align: right;
+  min-width: 2.5rem;
+}
+@media (max-width: 990px) {
+  .ed-workspace {
+    --ed-pad: 1rem;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+}
+@media (max-width: 765px) {
+  .ed-workspace {
+    grid-template-columns: 100%;
+  }
+  .ed-workspace .ed-stage {
+    padding: 10px var(--ed-pad);
+    border-end-start-radius: 0;
+    border-start-end-radius: inherit;
+    gap: 8px;
+  }
+  .ed-workspace .ed-controls {
+    gap: 22px;
+  }
+  .ed-workspace .ed-group {
+    gap: 8px;
+  }
+  .ed-workspace .ed-paper {
+    max-width: min(512px, max(270px, 60svh));
+  }
+  .ed-workspace .ed-footer {
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .ed-workspace .ed-bar {
+    gap: 4px;
+  }
+  .ed-workspace .ed-bar strong {
+    font-size: 0.88rem;
+  }
+  .ed-workspace .ed-footer label.ed-timeline {
+    gap: 8px;
+  }
+}
+@media (max-width: 382px) {
+  .ed-workspace {
+    --ed-pad: 0.625rem;
+  }
+  .ed-workspace h2 {
+    font-size: 1rem;
+  }
+  .ed-workspace .ed-controls button {
+    font-size: 0.875rem;
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  .ed-workspace .ed-export {
+    grid-template-columns: 1fr;
+  }
+  .ed-workspace .ed-seed {
+    grid-template-columns: 1fr auto;
+  }
+  .ed-workspace .ed-seed label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+.ed-workspace .ed-paper.ed-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #18242e2a 1px, transparent 1px),
+    linear-gradient(#18242e2a 1px, transparent 1px);
+  background-size: calc(100% / 32) calc(100% / 32);
+}
