@@ -6,9 +6,39 @@
 
 [Сайт на GitHub Pages](https://qqbiker123.github.io/ar-developer/) · [English](https://qqbiker123.github.io/ar-developer/en/) · [Кейс «Доминика»](https://qqbiker123.github.io/ar-developer/dominica/)
 
-[Исходный код на GitHub](https://github.com/qqbiker123/ar-developer)
+## Скачать проекты · Downloads
 
-## Запуск
+**[Скачать 14 веб-проектов одним ZIP · Download all web projects](https://qqbiker123.github.io/ar-developer/downloads/web-projects.zip)**
+
+В общем архиве откройте файл `index.html` в корневой папке. Откроется меню для запуска веб-версий без интернета.
+
+Выберите ZIP в таблице или нажмите на значок загрузки в галерее. Распакуйте архив целиком и откройте `index.html` в браузере. Внутри есть исходники и инструкция на русском и английском. Приложения работают на устройстве. Для синхронизации окон PixelSync и надёжного сохранения прогресса используйте локальный сервер по инструкции в `README.md` из архива.
+
+For each web project, extract the ZIP and open `index.html` in your browser. The apps are in Russian. Each archive includes source files and instructions in Russian and English. For the two native Mac apps, follow the build instructions in the Swift source directory.
+
+| Работа · Project | Исходники · Code | Скачать · Download |
+| --- | --- | --- |
+| [Доминика](https://qqbiker123.github.io/ar-developer/dominica/) | [Страница кейса](components/Dominica.tsx) | [Открыть магазин](https://dominicaadler.ru/) |
+| [Легче](https://qqbiker123.github.io/ar-developer/lab/demo/?project=lighter) | [Веб](public/lab/demo/lighter.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/lighter.zip) |
+| [Предложение](https://qqbiker123.github.io/ar-developer/lab/demo/?project=quote) | [Веб](public/lab/demo/quote.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/quote.zip) |
+| [План работ](https://qqbiker123.github.io/ar-developer/lab/demo/?project=plan) | [Веб](public/lab/demo/plan.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/plan.zip) |
+| [StreamPulse](https://qqbiker123.github.io/ar-developer/lab/demo/?project=streampulse) | [Веб](public/lab/demo/monitor.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/streampulse.zip) |
+| [SMM Academy](https://qqbiker123.github.io/ar-developer/lab/smm/) | [Веб](projects/smm) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/smm.zip) |
+| [PixelSync](https://qqbiker123.github.io/ar-developer/lab/demo/?project=pixelsync) | [Веб](public/lab/demo/pixels.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/pixelsync.zip) |
+| [FlowCraft](https://qqbiker123.github.io/ar-developer/lab/demo/?project=flowcraft) | [Веб](public/lab/demo/flow.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/flowcraft.zip) |
+| [LinkScope Pro](https://qqbiker123.github.io/ar-developer/lab/demo/?project=linkscope) | [Веб](public/lab/demo/links.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/linkscope.zip) |
+| [WorldForge](https://qqbiker123.github.io/ar-developer/lab/demo/?project=worldforge) | [Веб](public/lab/demo/map.js) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/worldforge.zip) |
+| [Ясно](https://qqbiker123.github.io/ar-developer/lab/yasno/) | [Веб](public/lab/yasno) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/yasno.zip) |
+| [MySQL с нуля на Mac](https://qqbiker123.github.io/ar-developer/lab/demo/?project=mysql) | [Веб](public/lab/demo/lessons.js#L121) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/mysql.zip) |
+| [Leaf Reader](https://qqbiker123.github.io/ar-developer/lab/demo/?project=leaf) | [Веб](public/lab/demo/lessons.js#L196) · [Swift](projects/leaf) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/leaf-macos.zip) |
+| [Курс по математике](https://qqbiker123.github.io/ar-developer/lab/demo/?project=math) | [Веб](public/lab/demo/lessons.js#L167) · [Swift](projects/math) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/math.zip) · [Swift ZIP](https://qqbiker123.github.io/ar-developer/downloads/math-macos.zip) |
+| [NIGHTLINK · симулятор](https://qqbiker123.github.io/ar-developer/lab/demo/?project=night) | [Веб](public/lab/demo/lessons.js#L265) | [Веб ZIP](https://qqbiker123.github.io/ar-developer/downloads/night.zip) |
+
+Архивы Swift содержат исходники приложений для macOS 14+ и скрипты сборки. Понадобятся инструменты разработчика Apple и Swift 6. Для Leaf Reader нужен Mac с Apple Silicon. Для NIGHTLINK доступен веб-симулятор подключения. У магазина «Доминика» опубликован код страницы кейса, сам магазин разрабатывается отдельно.
+
+[Скачать весь репозиторий в ZIP](https://github.com/qqbiker123/ar-developer/archive/refs/heads/main.zip) · [Галерея](https://qqbiker123.github.io/ar-developer/#projects)
+
+## Запуск портфолио
 
 Для разработки нужны Node.js и npm. Проверено на Node.js 24.22.2.
 
@@ -87,4 +117,8 @@ NEXT_PUBLIC_SITE_ORIGIN=https://qqbiker123.github.io BASE_PATH=/ar-developer npm
 
 Для защиты в этой версии счётчик показывает 15 проектов. «Утилиты» и «Веб» пересекаются. Swift и PDFKit по-прежнему дают три и одну работу по очереди. Теперь при замене every на some в запросе PDFKit Canvas будет четыре результата, включая «Легче». Проверяйте смысл выражения в Gallery.tsx через поиск по terms.every, номера строк могут измениться.
 
-Для быстрой проверки обеих языковых версий, обложек и локальных ресурсов после сборки выполните `node scripts/check-demos.mjs`. Файлы браузерных работ находятся в `public/lab`. В dev-режиме Next.js использует явный index.html, при публикации используются адреса со слешем. Для проекта SMM Academy здесь хранится готовая статическая сборка.
+Для быстрой проверки обеих языковых версий, обложек и локальных ресурсов после сборки выполните `node scripts/check-demos.mjs`. Файлы браузерных работ находятся в `public/lab`. В dev-режиме Next.js использует явный index.html, при публикации используются адреса со слешем. Для SMM Academy здесь хранится готовая статическая сборка, а исходный проект React находится в `projects/smm`.
+
+## Сборка архивов
+
+`npm run downloads` создаёт общий ZIP с локальным меню, 14 архивов браузерных работ и два набора исходников Swift в `public/downloads/`. Команды `npm run dev` и `npm run build` запускают этот шаг автоматически. Он использует Node.js 22.2+ и esbuild для упаковки модулей в `offline.js`, который браузер загружает при открытии локального файла. При запуске через HTTP браузер загружает обычные модули. В SMM Academy для редактирования React-кода предусмотрена отдельная папка `source/`. Готовые ZIP попадают в статический экспорт, в основной ветке хранятся исходники и скрипты их сборки. Скачивать Swift, Xcode и pnpm для сборки портфолио не требуется.

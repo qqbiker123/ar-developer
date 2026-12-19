@@ -1,0 +1,4 @@
+Build/
+TestResults/
+Tests/Fixtures/
+.DS_Store

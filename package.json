@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "downloads": "node scripts/package-demos.mjs && node scripts/package-mac.mjs",
+    "predev": "npm run downloads",
+    "prebuild": "npm run downloads",
     "dev": "next dev",
     "build": "next build --webpack",
     "check": "tsc --noEmit",
@@ -10,7 +13,7 @@
     "build:pages": "NEXT_PUBLIC_SITE_ORIGIN=https://qqbiker123.github.io BASE_PATH=/ar-developer npm run build && node -e \"require('node:fs').writeFileSync('out/.nojekyll','')\""
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.2"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -21,6 +24,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
     "typescript": "^5.9.3"
   }
 }

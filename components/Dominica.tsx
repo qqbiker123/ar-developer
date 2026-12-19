@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { asset, author, home, Lang, projects } from '../lib/data';
+import { asset, author, home, Lang, projects, sourceUrl } from '../lib/data';
 import Header from './Header';
 import Meta from './Meta';
 import Icon from './Icon';
@@ -119,6 +119,14 @@ export default function Dominica({ lang }: { lang: Lang }) {
           <div>
             <h2>{ru ? 'О проекте' : 'Project notes'}</h2>
             <p className="muted">{site.tech.join(', ')}</p>
+            <a
+              className="back"
+              href={sourceUrl + '/blob/main/components/Dominica.tsx'}
+              rel="noreferrer"
+            >
+              <Icon name="github" size={17} />
+              {ru ? 'Код страницы кейса' : 'Case study page source'}
+            </a>
           </div>
           <div className="notes">
             {copy.map(([title, text]) => (

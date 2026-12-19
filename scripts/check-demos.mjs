@@ -11,7 +11,7 @@ const all = new Set();
 
 for (const locale of ['', 'en/']) {
   const page = read(locale + 'index.html');
-  const links = [...page.matchAll(/href="([^"]*\/lab\/[^"]*)"/g)].map(
+  const links = [...page.matchAll(/href="(\/[^"]*?lab\/[^"]*)"/g)].map(
     ([, href]) => new URL(href.replaceAll('&amp;', '&'), 'https://local.invalid'),
   );
   const ids = new Set();
@@ -29,6 +29,24 @@ for (const locale of ['', 'en/']) {
     ids.add(id);
   }
   assert.equal(links.length, ids.size, 'Duplicate demo link');
+  assert.equal(ids.size, 14);
+  const files = [...page.matchAll(/href="([^"]*\/downloads\/([a-z-]+)\.zip)"/g)];
+  const collection = files.findIndex(([, , id]) => id === 'web-projects');
+  assert.notEqual(collection, -1);
+  files.splice(collection, 1);
+  ensure('downloads/web-projects.zip');
+  const github = [...page.matchAll(/href="https:\/\/github.com\/qqbiker123\/ar-developer\/(?:tree|blob)\/main\/([^"#]+)(?:#[^"]+)?"/g)];
+  assert.equal(files.length, ids.size);
+  assert.equal(github.length, ids.size);
+  assert.deepEqual(new Set(files.map(([, , id]) => id.replace(/-macos$/, ''))), ids);
+  for (const [, path] of github) assert(statSync(path).size > 0 || statSync(path).isDirectory());
+  for (const id of [...ids, 'math-macos', 'leaf-macos']) {
+    const file = 'downloads/' + id + '.zip';
+    const zip = readFileSync(join(root, file));
+    assert.equal(zip.readUInt32LE(0), 0x04034b50, file);
+    assert(zip.includes('README.md'), file);
+    assert(zip.includes(id.endsWith('-macos') ? '.swift' : 'index.html'), file);
+  }
   if (locale) assert.deepEqual(ids, all, 'Language mismatch');
   else for (const id of ids) all.add(id);
 }

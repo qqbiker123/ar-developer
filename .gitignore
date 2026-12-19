@@ -6,3 +6,5 @@ next-env.d.ts
 *.tsbuildinfo
 .DS_Store
 .impeccable/
+public/downloads/
+projects/smm/dist/

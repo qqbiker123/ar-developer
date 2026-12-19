@@ -1,10 +1,11 @@
 import Modal from './Modal';
+import ProjectFiles from './ProjectFiles';
 import ProjectLink from './ProjectLink';
 import Viewer, { Pager } from './Viewer';
 import { useReorder } from '../lib/useReorder';
 import { useEffect, useRef, useState } from 'react';
 import type { Category, useGallery } from '../lib/useGallery';
-import { caseUrl, asset, Lang, Project, projects } from '../lib/data';
+import { caseUrl, asset, Lang, Project, projects, sourceUrl } from '../lib/data';
 import Icon from './Icon';
 
 const picture = (file: string) => asset('/work/' + file);
@@ -197,6 +198,20 @@ export default function Gallery({ lang, gallery }: GalleryProps) {
           />
         ))}
       </div>
+      <div className="collection" id="downloads">
+        <a
+          className="back"
+          href={asset('/downloads/web-projects.zip')}
+          download="web-projects.zip"
+        >
+          <Icon name="download" size={18} />
+          {ru ? 'Скачать все 14 веб-проектов в ZIP' : 'Download all 14 web projects (ZIP)'}
+        </a>
+        <a className="back" href={sourceUrl + '#readme'} rel="noreferrer">
+          <Icon name="github" size={18} />
+          {ru ? 'Исходники на GitHub' : 'Source on GitHub'}
+        </a>
+      </div>
       {selected && (
         <Details
           project={selected}
@@ -268,14 +283,17 @@ function Card({
           )}
         </h3>
         {!featured && !compact && (
-          <a
-            className="launch"
-            href={demoUrl(p, lang)}
-            aria-label={p.action[lang] + ' — ' + p.title[lang] + (ru ? '' : ' (in Russian)')}
-          >
-            {p.action[lang]}
-            {!ru && ' (RU)'} <Icon name="next" size={15} />
-          </a>
+          <div className="card-actions">
+            <a
+              className="launch"
+              href={demoUrl(p, lang)}
+              aria-label={p.action[lang] + ' — ' + p.title[lang] + (ru ? '' : ' (in Russian)')}
+            >
+              {p.action[lang]}
+              {!ru && ' (RU)'} <Icon name="next" size={15} />
+            </a>
+            <ProjectFiles project={p} lang={lang} brief />
+          </div>
         )}
         {compact && <p className="work-tech">{p.tech.join(' · ')}</p>}
         {featured && !compact && (
@@ -363,6 +381,7 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
             </a>
             <ProjectLink lang={lang} id={p.id} />
           </div>
+          <ProjectFiles project={p} lang={lang} />
         </div>
       </Modal>
       {expanded && (
