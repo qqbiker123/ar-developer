@@ -31,6 +31,7 @@ export default function Gallery({ lang, gallery }: GalleryProps) {
   const ru = lang === 'ru';
   const filters: Record<Category, string> = {
     all: ru ? 'Все' : 'All',
+    tools: ru ? 'Утилиты' : 'Tools',
     web: ru ? 'Веб' : 'Web',
     learn: ru ? 'Обучение' : 'Education',
     mac: 'macOS',
@@ -133,7 +134,7 @@ export default function Gallery({ lang, gallery }: GalleryProps) {
           </button>
         </div>
       </div>
-      {(skill || query || filter !== 'all' || onlySaved) && (
+      {(skill || query || onlySaved) && (
         <div className="criteria">
           <span>
             {[
@@ -215,6 +216,11 @@ export default function Gallery({ lang, gallery }: GalleryProps) {
 }
 
 type Props = { project: Project; lang: Lang };
+
+// Each local demonstration has a fixed return path, with no arbitrary redirect URL.
+function demoUrl(p: Project, lang: Lang) {
+  return lang === 'ru' ? p.url : p.url + (p.url.includes('?') ? '&' : '?') + 'from=en';
+}
 function Card({
   project: p,
   lang,
@@ -261,6 +267,16 @@ function Card({
             </button>
           )}
         </h3>
+        {!featured && !compact && (
+          <a
+            className="launch"
+            href={demoUrl(p, lang)}
+            aria-label={p.action[lang] + ' — ' + p.title[lang] + (ru ? '' : ' (in Russian)')}
+          >
+            {p.action[lang]}
+            {!ru && ' (RU)'} <Icon name="next" size={15} />
+          </a>
+        )}
         {compact && <p className="work-tech">{p.tech.join(' · ')}</p>}
         {featured && !compact && (
           <>
@@ -286,6 +302,8 @@ function Card({
 }
 
 function Details({ project: p, lang, onClose }: Props & { onClose: () => void }) {
+  // The card already showed the cover. Start with the actual interface.
+  const pictures = [...p.pictures.slice(1), p.pictures[0]];
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const start = useRef({ x: 0, y: 0 });
@@ -322,7 +340,7 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
               step(dx < 0 ? 1 : -1);
           }}
         >
-          <img src={picture(p.pictures[index])} alt={p.title[lang] + ' ' + (index + 1)} />
+          <img src={picture(pictures[index])} alt={p.title[lang] + ' ' + (index + 1)} />
         </button>
         <div className="slide-controls">
           <button className="back" onClick={() => setExpanded(true)}>
@@ -338,8 +356,9 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
           <h3>{ru ? 'Технологии' : 'Technology'}</h3>
           <p>{p.tech.join(', ')}</p>
           <div className="project-actions">
-            <a className="btn primary" href={p.url} rel="noreferrer">
+            <a className="btn primary" href={demoUrl(p, lang)}>
               {p.action[lang]}
+              {!ru && ' (RU)'}
               <Icon name="arrow" size={17} />
             </a>
             <ProjectLink lang={lang} id={p.id} />
@@ -349,7 +368,7 @@ function Details({ project: p, lang, onClose }: Props & { onClose: () => void })
       {expanded && (
         <Viewer
           lang={lang}
-          files={p.pictures}
+          files={pictures}
           title={p.title[lang]}
           index={index}
           onIndexChange={setIndex}

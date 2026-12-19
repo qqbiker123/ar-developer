@@ -1,5 +1,5 @@
 export type Lang = 'ru' | 'en';
-export type Group = 'web' | 'learn' | 'mac';
+export type Group = 'web' | 'learn' | 'mac' | 'tools';
 type Text = Record<Lang, string>;
 const pair = (ru: string, en: string): Text => ({ ru, en });
 export const asset = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + path;
@@ -22,11 +22,12 @@ export type Project = {
   action: Text;
   pictures: string[];
 };
-const overview = 'https://qqbiker123.github.io/portfolio/';
-const demo = (id: string) => overview + 'demo/?project=' + id;
+// The Next development server needs explicit filenames for public subdirectories.
+const lab = (name: string) =>
+  asset('/lab/' + name + '/' + (process.env.NODE_ENV === 'development' ? 'index.html' : ''));
+const demo = (id: string) => lab('demo') + '?project=' + id;
 const launch = pair('Открыть демо', 'Try demo');
-const read = pair('О проекте', 'Read case');
-const images = (id: string) => [id + '.webp', id + '.jpg'];
+const images = (id: string) => [id + '.webp', id + '-demo.jpg', id + '.jpg'];
 
 export const projects: Project[] = [
   {
@@ -48,6 +49,60 @@ export const projects: Project[] = [
     pictures: ['dominica.jpg', 'dominica-mobile.jpg'],
   },
   {
+    id: 'lighter',
+    title: pair('Легче', 'Lighter'),
+    groups: ['web', 'tools'],
+    kind: pair('Сжатие фотографий', 'Image optimiser'),
+    purpose: pair(
+      'Подготовьте до 12 изображений для сайта или каталога. Сравните качество до и после сжатия и скачайте файлы одним архивом.',
+      'Prepare up to 12 images for a website or catalogue. Compare image quality before and after compression and download a single archive.',
+    ),
+    contribution: pair(
+      'Добавил обработку в браузере, ползунок сравнения, выбор формата и сборку ZIP. Фотографии остаются на устройстве.',
+      'I implemented browser-based processing, a comparison slider, format selection and ZIP export. Photos stay on the device.',
+    ),
+    tech: ['JavaScript', 'Canvas', 'WebP', 'Blob', 'ZIP'],
+    url: demo('lighter'),
+    action: pair('Сжать фото', 'Optimise photos'),
+    pictures: ['lighter.webp', 'lighter-demo.jpg', 'lighter-mobile.jpg'],
+  },
+  {
+    id: 'quote',
+    title: pair('Предложение', 'Proposal'),
+    groups: ['web', 'tools'],
+    kind: pair('Смета для клиента', 'Project estimate'),
+    purpose: pair(
+      'Перечислите работы, задайте цены и скидку. Предложение можно распечатать или сохранить в PDF.',
+      'List the work, set rates and apply a discount. Print a proposal or save it as a PDF.',
+    ),
+    contribution: pair(
+      'Сделал расчёт и предпросмотр, вёрстку для печати на A4 и перенос названий работ в планировщик через JSON.',
+      'I implemented live totals, A4 print styles and JSON export of task names for the project board.',
+    ),
+    tech: ['JavaScript', 'HTML', 'CSS', 'Intl.NumberFormat', 'JSON'],
+    url: demo('quote'),
+    action: pair('Составить смету', 'Create estimate'),
+    pictures: ['quote.webp', 'quote-demo.jpg', 'quote-mobile.jpg'],
+  },
+  {
+    id: 'plan',
+    title: pair('План работ', 'Project board'),
+    groups: ['web', 'tools'],
+    kind: pair('Доска задач', 'Task planner'),
+    purpose: pair(
+      'Разложите задачи по этапам, задайте сроки и перенесите доску на другое устройство через файл.',
+      'Organise tasks by stage, set deadlines and move a board between devices using a file.',
+    ),
+    contribution: pair(
+      'Сделал перетаскивание и доступный с клавиатуры выбор этапа, отметки просроченных задач, отмену и обмен через JSON.',
+      'I built drag and drop, keyboard-accessible stage controls, overdue indicators, undo and JSON import and export.',
+    ),
+    tech: ['JavaScript', 'Drag and Drop', 'localStorage', 'JSON'],
+    url: demo('plan'),
+    action: pair('Открыть доску', 'Open board'),
+    pictures: ['plan.webp', 'plan-demo.jpg', 'plan-mobile.jpg'],
+  },
+  {
     id: 'streampulse',
     title: pair('StreamPulse', 'StreamPulse'),
     groups: ['web'],
@@ -60,7 +115,7 @@ export const projects: Project[] = [
       'Сделал панель состояния и журнал инцидентов. В браузерной версии добавил переключение сценариев и сохранение истории проверок.',
       'I built the status panel and incident log. In the browser demo I added scenario controls and saved check history.',
     ),
-    tech: ['JavaScript', 'DOM', 'localStorage'],
+    tech: ['JavaScript', 'DOM', 'localStorage', 'JSON'],
     url: demo('streampulse'),
     action: launch,
     pictures: images('streampulse'),
@@ -79,7 +134,7 @@ export const projects: Project[] = [
       'I organised the curriculum, connected the exercises to a simulator and implemented local progress tracking.',
     ),
     tech: ['React', 'JavaScript', 'CSS'],
-    url: overview + 'smm/',
+    url: lab('smm'),
     action: pair('Открыть курс', 'Open course'),
     pictures: images('smm'),
   },
@@ -96,7 +151,7 @@ export const projects: Project[] = [
       'Реализовал рисование по клеткам, обмен изменениями между окнами и экспорт готовой картинки в PNG.',
       'I built the drawing grid, cross-window synchronisation and PNG export.',
     ),
-    tech: ['JavaScript', 'Canvas', 'BroadcastChannel'],
+    tech: ['JavaScript', 'Canvas', 'BroadcastChannel', 'IndexedDB'],
     url: demo('pixelsync'),
     action: launch,
     pictures: images('pixelsync'),
@@ -125,8 +180,8 @@ export const projects: Project[] = [
     groups: ['web'],
     kind: pair('Аналитика ссылок', 'Link analytics'),
     purpose: pair(
-      'Панель управления ссылками с журналом переходов. В демо можно увидеть, как меняется статистика после клика.',
-      'A link manager with a click log. The demo shows how each visit changes the statistics.',
+      'Конструктор ссылок с UTM-метками. В демо можно проверить статистику на тестовых переходах.',
+      'Build campaign URLs with UTM tags and explore the click log with simulated visits.',
     ),
     contribution: pair(
       'Переработал навигацию и формы, адаптировал панель под телефон. В демо добавил регистрацию тестовых переходов.',
@@ -169,7 +224,7 @@ export const projects: Project[] = [
       'I built the exercises, answer checking, task recommendations and progress storage.',
     ),
     tech: ['JavaScript', 'ES Modules', 'CSS'],
-    url: overview + 'yasno/',
+    url: lab('yasno'),
     action: pair('Решать задачи', 'Try puzzles'),
     pictures: images('yasno'),
   },
@@ -179,8 +234,8 @@ export const projects: Project[] = [
     groups: ['learn'],
     kind: pair('Практический курс', 'Hands-on course'),
     purpose: pair(
-      'Курс по моделированию баз данных в MySQL Workbench. В примере нужно связать заказ с его позициями.',
-      'A database modelling course for MySQL Workbench. The exercise links an order to its line items.',
+      'Курс по моделированию баз данных в MySQL Workbench. Пять заданий по ключам, связям и запросам JOIN.',
+      'A database modelling course for MySQL Workbench. Five exercises cover keys, relationships and JOIN queries.',
     ),
     contribution: pair(
       'Подготовил SQL-примеры и сделал тренажёр, который проверяет выбор поля для связи таблиц.',
@@ -189,7 +244,7 @@ export const projects: Project[] = [
     tech: ['MySQL Workbench', 'SQL', 'JavaScript'],
     url: demo('mysql'),
     action: pair('Открыть задание', 'Try exercise'),
-    pictures: ['mysql.webp'],
+    pictures: ['mysql.webp', 'mysql-demo.jpg'],
   },
   {
     id: 'leaf',
@@ -197,16 +252,16 @@ export const projects: Project[] = [
     groups: ['mac'],
     kind: pair('Приложение для чтения', 'Reading app'),
     purpose: pair(
-      'Читалка для Mac с личной библиотекой, закладками и сквозной нумерацией страниц.',
-      'A Mac reader with a personal library, bookmarks and continuous page numbers.',
+      'Читалка для Mac с личной библиотекой, закладками и сквозной нумерацией страниц. В браузере можно попробовать чтение на коротком тексте.',
+      'A Mac reader with a personal library, bookmarks and continuous page numbers. Try a short reading sample in the browser.',
     ),
     contribution: pair(
       'Разработал интерфейс библиотеки и чтения, добавил закладки и навигацию по страницам.',
       'I built the library and reading views, bookmarks and page navigation.',
     ),
     tech: ['macOS', 'Swift', 'SwiftUI', 'AppKit', 'PDFKit', 'WebKit'],
-    url: overview + 'assets/leaf.jpg',
-    action: pair('Открыть снимок', 'View screenshot'),
+    url: demo('leaf'),
+    action: pair('Попробовать чтение', 'Try reading'),
     pictures: images('leaf'),
   },
   {
@@ -215,8 +270,8 @@ export const projects: Project[] = [
     groups: ['mac', 'learn'],
     kind: pair('Учебное приложение', 'Learning app'),
     purpose: pair(
-      'Школьная математика с пошаговыми объяснениями и самостоятельной практикой на Mac.',
-      'School maths with guided solutions and independent practice on Mac.',
+      'Школьная математика с пошаговыми объяснениями для Mac. Попробуйте урок о графике прямой в браузере.',
+      'School maths with guided solutions and independent practice on Mac. Try a lesson on straight lines in your browser.',
     ),
     contribution: pair(
       'Собрал пошаговые уроки и задания, добавил подсказки и возврат к последнему уроку.',
@@ -224,8 +279,8 @@ export const projects: Project[] = [
     ),
     tech: ['macOS', 'Swift', 'SwiftUI', 'Charts'],
     url: demo('math'),
-    action: read,
-    pictures: ['math.webp'],
+    action: pair('Пройти урок', 'Try a lesson'),
+    pictures: ['math.webp', 'math-demo.jpg'],
   },
   {
     id: 'night',
@@ -233,8 +288,8 @@ export const projects: Project[] = [
     groups: ['mac'],
     kind: pair('Трансляция экрана', 'Screen streaming'),
     purpose: pair(
-      'Передача экрана и системного звука с Mac на телефон в локальной сети.',
-      'Stream a Mac screen and system audio to a phone over a local network.',
+      'Передача экрана и звука с Mac на телефон в локальной сети. В браузере показан симулятор подключения.',
+      'Stream a Mac screen and system audio to a phone over a local network. The browser demo simulates pairing.',
     ),
     contribution: pair(
       'Реализовал выбор экрана, подключение через QR-код и подтверждение просмотра на Mac.',
@@ -250,8 +305,8 @@ export const projects: Project[] = [
       'VideoToolbox',
     ],
     url: demo('night'),
-    action: read,
-    pictures: ['night.webp'],
+    action: pair('Попробовать симулятор', 'Simulate pairing'),
+    pictures: ['night.webp', 'night-demo.jpg'],
   },
 ];
 
@@ -259,5 +314,7 @@ export const role = 'Web, macOS & AI Developer';
 export const home = (lang: Lang) => asset(lang === 'en' ? '/en/' : '/');
 export const caseUrl = (lang: Lang) => home(lang) + 'dominica/';
 export const projectPath = (lang: Lang, id: string) =>
-  id === 'dominica' ? caseUrl(lang) : home(lang) + '?project=' + encodeURIComponent(id) + '#projects';
+  id === 'dominica'
+    ? caseUrl(lang)
+    : home(lang) + '?project=' + encodeURIComponent(id) + '#projects';
 export const author = (lang: Lang) => (lang === 'en' ? 'Alexey Rusin' : 'Алексей Русин');

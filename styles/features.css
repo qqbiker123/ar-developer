@@ -877,3 +877,37 @@ dialog {
     grid-row: 2;
   }
 }
+
+.launch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.launch:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--ink);
+}
+.filter {
+  flex-wrap: wrap;
+}
+@media (min-width: 921px) and (max-width: 1180px) {
+  .gallery-head { gap: 16px; }
+  .filter { gap: 2px; }
+  .filter button { padding-inline: 9px; }
+}
+@media (max-width: 560px) {
+  .filter { gap: 1px; }
+  .filter button { padding-inline: 8px; }
+}
+@media (max-width: 389px) {
+  .filter button { padding-inline: 5px; font-size: 13px; }
+}
+@media (max-width: 342px) {
+  .filter button { padding-inline: 4px; font-size: 12px; }
+}

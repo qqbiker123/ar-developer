@@ -23,12 +23,19 @@ export function useGallery() {
       const prev = JSON.parse(sessionStorage.getItem('ar.gallery') || '{}');
       setCriteria({
         query: typeof prev.query === 'string' ? prev.query : '',
-        filter: ['web', 'learn', 'mac'].includes(prev.filter) ? prev.filter : 'all',
+        filter: ['web', 'learn', 'mac', 'tools'].includes(prev.filter) ? prev.filter : 'all',
         onlySaved: prev.onlySaved === true,
         skill: projects.some((p) => p.tech.includes(prev.skill)) ? prev.skill : '',
       });
       setCompact(prev.compact === true);
     } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has('tools')) {
+      setCriteria({ ...initial, filter: 'tools' });
+      setCompact(false);
+      url.searchParams.delete('tools');
+      history.replaceState(history.state, '', url.href);
+    }
     setLoaded(true);
 
     function sync(event?: StorageEvent) {
